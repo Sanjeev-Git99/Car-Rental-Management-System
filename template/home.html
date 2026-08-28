@@ -1,0 +1,69 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}VelocityRent - Ride in Luxury{% endblock %}
+
+{% block content %}
+<div class="container">
+    <section class="hero-section">
+        <h1 class="hero-title">Ride in Luxury.<br>Drive with Confidence.</h1>
+        <p class="hero-subtitle">
+            Experience the ultimate convenience of renting premium vehicles. With VelocityRent, booking is seamless, pricing is transparent, and luxury is standard.
+        </p>
+        
+        <div class="hero-actions" style="display: flex; gap: 1rem; justify-content: center;">
+            {% if request.user.is_authenticated %}
+                {% if request.user.is_staff %}
+                    <a href="{% url 'analyscars' %}" class="btn btn-primary"><i class="bx bxs-dashboard" style="margin-right: 0.5rem;"></i> View Reports</a>
+                    <a href="{% url 'addcars' %}" class="btn btn-secondary"><i class="bx bx-plus-circle" style="margin-right: 0.5rem;"></i> Add New Car</a>
+                {% else %}
+                    <a href="{% url 'userdashboard' %}" class="btn btn-primary"><i class="bx bxs-dashboard" style="margin-right: 0.5rem;"></i> Go to Dashboard</a>
+                    <a href="{% url 'cars_search' %}" class="btn btn-accent"><i class="bx bxs-car" style="margin-right: 0.5rem;"></i> Browse Fleet</a>
+                {% endif %}
+            {% else %}
+                <a href="{% url 'login' %}" class="btn btn-primary"><i class="bx bx-log-in" style="margin-right: 0.5rem;"></i> Sign In</a>
+                <a href="{% url 'register' %}" class="btn btn-accent"><i class="bx bx-user-plus" style="margin-right: 0.5rem;"></i> Register Now</a>
+            {% endif %}
+        </div>
+
+        <img src="{% static 'images/hero_car.png' %}" alt="Premium sports car rental banner" class="hero-illustration">
+    </section>
+
+    <!-- Services / Key Highlights Grid -->
+    <section style="padding: 4rem 0 6rem;">
+        <h2 style="text-align: center; font-size: 2.25rem; margin-bottom: 3rem; background: linear-gradient(to right, #fff, #9ca3af); -webkit-background-clip: text; -webkit-text-fill-color: transparent;">Why Choose VelocityRent</h2>
+        
+        <div class="grid-3">
+            <div class="glass-card" style="padding: 2rem; display: flex; flex-direction: column; gap: 1rem; align-items: flex-start;">
+                <div style="background: rgba(99, 102, 241, 0.15); color: #6366f1; padding: 0.75rem; border-radius: var(--radius-md); display: flex; align-items: center; justify-content: center; font-size: 2rem;">
+                    <i class="bx bxs-car-battery"></i>
+                </div>
+                <h3 style="font-size: 1.25rem;">Modern Fleet</h3>
+                <p style="color: var(--text-muted); font-size: 0.95rem; line-height: 1.6;">
+                    Drive the latest models ranging from premium electric sports vehicles to high-end luxury SUVs, maintained in top-tier condition.
+                </p>
+            </div>
+
+            <div class="glass-card" style="padding: 2rem; display: flex; flex-direction: column; gap: 1rem; align-items: flex-start;">
+                <div style="background: rgba(168, 85, 247, 0.15); color: #a855f7; padding: 0.75rem; border-radius: var(--radius-md); display: flex; align-items: center; justify-content: center; font-size: 2rem;">
+                    <i class="bx bxs-credit-card-front"></i>
+                </div>
+                <h3 style="font-size: 1.25rem;">Simplified Booking</h3>
+                <p style="color: var(--text-muted); font-size: 0.95rem; line-height: 1.6;">
+                    Reserve your ride in under a minute with our integrated, streamlined checkout and payment simulation. No hidden fees.
+                </p>
+            </div>
+
+            <div class="glass-card" style="padding: 2rem; display: flex; flex-direction: column; gap: 1rem; align-items: flex-start;">
+                <div style="background: rgba(16, 185, 129, 0.15); color: #10b981; padding: 0.75rem; border-radius: var(--radius-md); display: flex; align-items: center; justify-content: center; font-size: 2rem;">
+                    <i class="bx bxs-shield-quarter"></i>
+                </div>
+                <h3 style="font-size: 1.25rem;">Complete Security</h3>
+                <p style="color: var(--text-muted); font-size: 0.95rem; line-height: 1.6;">
+                    Your booking includes premium comprehensive road coverage, smart vehicle tracking, and 24/7 dedicated support.
+                </p>
+            </div>
+        </div>
+    </section>
+</div>
+{% endblock %}

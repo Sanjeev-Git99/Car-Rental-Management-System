@@ -1,0 +1,136 @@
+{% extends 'base.html' %}
+
+{% block title %}Admin Control Panel - VelocityRent{% endblock %}
+
+{% block content %}
+<div class="container" style="padding-top: 2rem; padding-bottom: 4rem;">
+    <div class="dashboard-grid">
+        
+        <!-- Sidebar Navigation -->
+        <div class="dashboard-sidebar">
+            <div class="glass-card" style="padding: 1.5rem; display: flex; flex-direction: column; gap: 0.5rem; border-color: rgba(168, 85, 247, 0.2);">
+                <h3 style="font-size: 1rem; color: var(--text-muted); text-transform: uppercase; letter-spacing: 1px; margin-bottom: 1rem;">Admin Controls</h3>
+                
+                <a href="{% url 'addcars' %}" class="sidebar-link {% if Addcar %}active{% endif %}">
+                    <i class="bx bx-plus-circle"></i> Add New Car
+                </a>
+                <a href="{% url 'removecars' %}" class="sidebar-link {% if Remove is not None %}active{% endif %}">
+                    <i class="bx bx-trash"></i> Remove Cars
+                </a>
+                <a href="{% url 'analyscars' %}" class="sidebar-link">
+                    <i class="bx bxs-bar-chart-alt-2"></i> View Reports
+                </a>
+            </div>
+        </div>
+        
+        <!-- Action Content Area -->
+        <div style="display: flex; flex-direction: column; gap: 2rem;">
+            
+            {% if Addcar %}
+                <!-- Add Car Form Card -->
+                <div class="glass-card">
+                    <div style="margin-bottom: 2rem; border-bottom: 1px solid var(--border-card); padding-bottom: 1rem;">
+                        <h2 style="font-size: 1.75rem; margin-bottom: 0.25rem; display: flex; align-items: center; gap: 0.5rem;"><i class="bx bx-plus-circle" style="color: #6366f1;"></i> Add New Vehicle</h2>
+                        <p style="color: var(--text-muted); font-size: 0.9rem;">Register a new vehicle entry in the inventory database catalog.</p>
+                    </div>
+
+                    <form method="POST" action="{% url 'addcars' %}">
+                        {% csrf_token %}
+                        
+                        <div class="split-form">
+                            <div class="form-group">
+                                <label class="form-label" for="car_name">Company / Manufacturer</label>
+                                <input type="text" id="car_name" name="car_name" class="form-control" placeholder="e.g. Tesla, BMW, Audi" required>
+                            </div>
+                            <div class="form-group">
+                                <label class="form-label" for="car_model">Model Designation</label>
+                                <input type="text" id="car_model" name="car_model" class="form-control" placeholder="e.g. Model S, M4, Q8" required>
+                            </div>
+                        </div>
+
+                        <div class="split-form">
+                            <div class="form-group">
+                                <label class="form-label" for="car_number">Registration Plate Number</label>
+                                <input type="text" id="car_number" name="car_number" class="form-control" placeholder="e.g. TS07EP1234" required>
+                            </div>
+                            <div class="form-group">
+                                <label class="form-label" for="car_year">Manufacturing Year</label>
+                                <input type="number" id="car_year" name="car_year" class="form-control" placeholder="e.g. 2024" required min="1900" max="2027">
+                            </div>
+                        </div>
+
+                        <div class="split-form" style="margin-bottom: 2rem;">
+                            <div class="form-group">
+                                <label class="form-label" for="seater">Seating Configuration</label>
+                                <select id="seater" name="seater" class="form-control" required>
+                                    <option value="2-seater">2 Seater</option>
+                                    <option value="4-seater">4 Seater</option>
+                                    <option value="5-seater" selected>5 Seater</option>
+                                    <option value="7-seater">7 Seater</option>
+                                    <option value="8-seater">8 Seater</option>
+                                </select>
+                            </div>
+                            <div class="form-group">
+                                <label class="form-label" for="car_price">Rental Price (per hour in USD)</label>
+                                <input type="number" id="car_price" name="car_price" class="form-control" placeholder="e.g. 25.00" required step="0.01" min="0">
+                            </div>
+                        </div>
+
+                        <button type="submit" class="btn btn-primary" style="width: 100%;"><i class="bx bxs-cloud-upload" style="margin-right: 0.5rem;"></i> Save to Database</button>
+                    </form>
+                </div>
+            {% endif %}
+
+            {% if Remove is not None %}
+                <!-- Remove Cars Dashboard -->
+                <div class="glass-card">
+                    <div style="margin-bottom: 2rem; border-bottom: 1px solid var(--border-card); padding-bottom: 1rem;">
+                        <h2 style="font-size: 1.75rem; margin-bottom: 0.25rem; display: flex; align-items: center; gap: 0.5rem;"><i class="bx bx-trash" style="color: var(--danger);"></i> Remove Vehicles</h2>
+                        <p style="color: var(--text-muted); font-size: 0.9rem;">Review inventory listing records and delete entries permanently.</p>
+                    </div>
+
+                    {% if Remove %}
+                        <div class="table-container">
+                            <table>
+                                <thead>
+                                    <tr>
+                                        <th>S.No</th>
+                                        <th>Vehicle Manufacturer</th>
+                                        <th>Model Name</th>
+                                        <th>License Plate</th>
+                                        <th>Seating capacity</th>
+                                        <th>Price per Hr</th>
+                                        <th style="text-align: right;">Actions</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    {% for item in Remove %}
+                                    <tr>
+                                        <td>{{ forloop.counter }}</td>
+                                        <td style="font-weight: 700; color: #6366f1;">{{ item.car }}</td>
+                                        <td>{{ item.car_model }}</td>
+                                        <td><code style="background: rgba(255,255,255,0.06); padding: 0.25rem 0.5rem; border-radius: var(--radius-sm); font-size: 0.85rem;">{{ item.car_No }}</code></td>
+                                        <td>{{ item.seater }}</td>
+                                        <td style="font-weight: 600; color: var(--success);">${{ item.price }}</td>
+                                        <td style="text-align: right;">
+                                            <a href="{% url 'removecar' pk=item.id %}" class="btn btn-danger btn-sm" onclick="return confirm('Are you sure you want to remove this car?');" style="padding: 0.4rem 0.8rem; display: inline-flex; align-items: center; gap: 0.25rem;"><i class="bx bx-trash"></i> Delete</a>
+                                        </td>
+                                    </tr>
+                                    {% endfor %}
+                                </tbody>
+                            </table>
+                        </div>
+                    {% else %}
+                        <div style="text-align: center; padding: 3rem 0; color: var(--text-muted);">
+                            <i class="bx bx-info-circle" style="font-size: 3rem; margin-bottom: 1rem;"></i>
+                            <p style="font-size: 1.1rem;">No vehicles found in the system inventory catalog database.</p>
+                            <a href="{% url 'addcars' %}" class="btn btn-primary btn-sm" style="margin-top: 1rem;">Add Car</a>
+                        </div>
+                    {% endif %}
+                </div>
+            {% endif %}
+            
+        </div>
+    </div>
+</div>
+{% endblock %}

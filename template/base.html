@@ -1,0 +1,119 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{% block title %}Online Car Rental System{% endblock %}</title>
+    
+    <!-- Core index CSS styling -->
+    <link rel="stylesheet" href="{% static 'css/index.css' %}?v=2">
+    
+    <!-- Boxicons for modern UI icons -->
+    <link href="https://unpkg.com/boxicons@2.1.4/css/boxicons.min.css" rel="stylesheet">
+</head>
+<body>
+
+    <!-- Notification Messages Container -->
+    {% if messages %}
+    <div class="messages-container">
+        {% for message in messages %}
+        <div class="message-alert {{ message.tags }}">
+            {% if message.tags == 'success' %}
+            <i class="bx bxs-check-circle" style="font-size: 1.25rem; margin-right: 0.5rem;"></i>
+            {% elif message.tags == 'error' %}
+            <i class="bx bxs-error-circle" style="font-size: 1.25rem; margin-right: 0.5rem;"></i>
+            {% else %}
+            <i class="bx bxs-info-circle" style="font-size: 1.25rem; margin-right: 0.5rem;"></i>
+            {% endif %}
+            {{ message }}
+        </div>
+        {% endfor %}
+    </div>
+    <script>
+        // Automatically hide messages after 4 seconds
+        setTimeout(() => {
+            const container = document.querySelector('.messages-container');
+            if (container) {
+                container.style.transition = 'opacity 0.5s ease';
+                container.style.opacity = '0';
+                setTimeout(() => container.remove(), 500);
+            }
+        }, 4000);
+    </script>
+    {% endif %}
+
+    <!-- Navbar Section -->
+    <nav class="navbar">
+        <div class="container">
+            <a href="{% url 'home' %}" class="nav-logo">
+                <i class="bx bxs-car-garage"></i> VelocityRent
+            </a>
+            <button class="nav-toggle" type="button" aria-label="Open navigation menu" aria-expanded="false" aria-controls="primary-navigation">
+                <i class="bx bx-menu" aria-hidden="true"></i>
+            </button>
+            <ul class="nav-links" id="primary-navigation">
+                <li><a href="{% url 'home' %}" class="nav-link {% if request.resolver_match.url_name == 'home' %}active{% endif %}">Home</a></li>
+                
+                {% if request.user.is_authenticated %}
+                    {% if request.user.is_staff %}
+                        <!-- Admin Navigation links -->
+                        <li><a href="{% url 'addcars' %}" class="nav-link {% if request.resolver_match.url_name == 'addcars' %}active{% endif %}">Add Cars</a></li>
+                        <li><a href="{% url 'removecars' %}" class="nav-link {% if request.resolver_match.url_name == 'removecars' %}active{% endif %}">Remove Cars</a></li>
+                        <li><a href="{% url 'analyscars' %}" class="nav-link {% if request.resolver_match.url_name == 'analyscars' %}active{% endif %}">View Reports</a></li>
+                    {% else %}
+                        <!-- Customer Navigation links -->
+                        <li><a href="{% url 'profile' %}" class="nav-link {% if request.resolver_match.url_name == 'profile' %}active{% endif %}">Profile</a></li>
+                        <li><a href="{% url 'cars_search' %}" class="nav-link {% if request.resolver_match.url_name == 'cars_search' %}active{% endif %}">Available Cars</a></li>
+                        <li><a href="{% url 'bookcar' %}" class="nav-link {% if request.resolver_match.url_name == 'bookcar' %}active{% endif %}">Book a Car</a></li>
+                        <li><a href="{% url 'bookhistory' %}" class="nav-link {% if request.resolver_match.url_name == 'bookhistory' %}active{% endif %}">History</a></li>
+                    {% endif %}
+                    
+                    <!-- Common Logout for all roles -->
+                    <li><a href="{% url 'logout' %}" class="btn btn-secondary btn-sm" style="display: inline-flex; align-items: center; gap: 0.25rem;"><i class="bx bx-log-out"></i> Logout</a></li>
+                {% else %}
+                    <!-- Non-authenticated User links -->
+                    <li><a href="{% url 'login' %}" class="nav-link {% if request.resolver_match.url_name == 'login' %}active{% endif %}">Login</a></li>
+                    <li><a href="{% url 'register' %}" class="btn btn-primary btn-sm">Register</a></li>
+                {% endif %}
+            </ul>
+        </div>
+    </nav>
+
+    <script>
+        const navToggle = document.querySelector('.nav-toggle');
+        const navLinks = document.querySelector('.nav-links');
+
+        if (navToggle && navLinks) {
+            navToggle.addEventListener('click', () => {
+                const isOpen = navLinks.classList.toggle('is-open');
+                navToggle.setAttribute('aria-expanded', isOpen);
+                navToggle.setAttribute('aria-label', isOpen ? 'Close navigation menu' : 'Open navigation menu');
+                navToggle.querySelector('i').className = isOpen ? 'bx bx-x' : 'bx bx-menu';
+            });
+
+            navLinks.addEventListener('click', (event) => {
+                if (event.target.closest('a')) {
+                    navLinks.classList.remove('is-open');
+                    navToggle.setAttribute('aria-expanded', 'false');
+                    navToggle.setAttribute('aria-label', 'Open navigation menu');
+                    navToggle.querySelector('i').className = 'bx bx-menu';
+                }
+            });
+        }
+    </script>
+
+    <!-- Main Content Block -->
+    <main style="flex-grow: 1;">
+        {% block content %}{% endblock %}
+    </main>
+
+    <!-- Footer -->
+    <footer>
+        <div class="container">
+            <p>&copy; 2026 VelocityRent. Premium Car Rental Management System. All rights reserved.</p>
+        </div>
+    </footer>
+
+</body>
+</html>

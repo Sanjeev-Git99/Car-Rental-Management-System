@@ -1,0 +1,114 @@
+{% extends 'base.html' %}
+
+{% block title %}Dashboard - VelocityRent{% endblock %}
+
+{% block content %}
+<div class="container" style="padding-top: 2rem; padding-bottom: 4rem;">
+    <div class="dashboard-grid">
+        
+        <!-- Sidebar Navigation -->
+        <div class="dashboard-sidebar">
+            <div class="glass-card" style="padding: 1.5rem; display: flex; flex-direction: column; gap: 0.5rem;">
+                <h3 style="font-size: 1rem; color: var(--text-muted); text-transform: uppercase; letter-spacing: 1px; margin-bottom: 1rem;">Customer Panel</h3>
+                
+                <a href="{% url 'userdashboard' %}" class="sidebar-link active">
+                    <i class="bx bxs-dashboard"></i> Dashboard
+                </a>
+                <a href="{% url 'profile' %}" class="sidebar-link">
+                    <i class="bx bxs-user-detail"></i> My Profile
+                </a>
+                <a href="{% url 'cars_search' %}" class="sidebar-link">
+                    <i class="bx bxs-car"></i> Browse Cars
+                </a>
+                <a href="{% url 'bookcar' %}" class="sidebar-link">
+                    <i class="bx bxs-calendar-plus"></i> Book a Car
+                </a>
+                <a href="{% url 'bookhistory' %}" class="sidebar-link">
+                    <i class="bx bxs-history"></i> Booking History
+                </a>
+            </div>
+        </div>
+        
+        <!-- Main Dashboard Content -->
+        <div style="display: flex; flex-direction: column; gap: 2rem;">
+            
+            <!-- Welcome Header -->
+            <div class="glass-card" style="padding: 2rem; background: linear-gradient(135deg, rgba(30, 41, 59, 0.7), rgba(15, 23, 42, 0.8));">
+                <h2 style="font-size: 2rem; margin-bottom: 0.5rem;">Welcome back, {{ request.user.first_name|default:request.user.username }}!</h2>
+                <p style="color: var(--text-muted);">Manage your active car rentals, check vehicle availability, and review your booking status.</p>
+            </div>
+            
+            <!-- Quick Stats Grid -->
+            <div class="grid-3">
+                
+                <!-- Profile Status Card -->
+                <div class="glass-card" style="padding: 1.5rem; display: flex; align-items: center; gap: 1.25rem;">
+                    {% if has_profile %}
+                        <div style="background: rgba(16, 185, 129, 0.15); color: var(--success); padding: 0.75rem; border-radius: var(--radius-md); font-size: 1.75rem; display: flex;">
+                            <i class="bx bxs-user-check"></i>
+                        </div>
+                        <div>
+                            <div style="font-size: 0.85rem; color: var(--text-muted);">Profile Status</div>
+                            <div style="font-size: 1.15rem; font-weight: 700; color: var(--success);">Completed</div>
+                        </div>
+                    {% else %}
+                        <div style="background: rgba(245, 158, 11, 0.15); color: var(--warning); padding: 0.75rem; border-radius: var(--radius-md); font-size: 1.75rem; display: flex;">
+                            <i class="bx bxs-user-x"></i>
+                        </div>
+                        <div>
+                            <div style="font-size: 0.85rem; color: var(--text-muted);">Profile Status</div>
+                            <a href="{% url 'profile' %}" style="font-size: 1.15rem; font-weight: 700; color: var(--warning); text-decoration: underline;">Setup Required</a>
+                        </div>
+                    {% endif %}
+                </div>
+
+                <!-- Total Bookings Card -->
+                <div class="glass-card" style="padding: 1.5rem; display: flex; align-items: center; gap: 1.25rem;">
+                    <div style="background: rgba(99, 102, 241, 0.15); color: var(--primary); padding: 0.75rem; border-radius: var(--radius-md); font-size: 1.75rem; display: flex;">
+                        <i class="bx bxs-book-bookmark"></i>
+                    </div>
+                    <div>
+                        <div style="font-size: 0.85rem; color: var(--text-muted);">Total Bookings</div>
+                        <div style="font-size: 1.5rem; font-weight: 800;">{{ booking_count|default:0 }}</div>
+                    </div>
+                </div>
+
+                <!-- Pending Bookings Card -->
+                <div class="glass-card" style="padding: 1.5rem; display: flex; align-items: center; gap: 1.25rem;">
+                    <div style="background: rgba(168, 85, 247, 0.15); color: #a855f7; padding: 0.75rem; border-radius: var(--radius-md); font-size: 1.75rem; display: flex;">
+                        <i class="bx bxs-hourglass-top"></i>
+                    </div>
+                    <div>
+                        <div style="font-size: 0.85rem; color: var(--text-muted);">Pending Requests</div>
+                        <div style="font-size: 1.5rem; font-weight: 800;">{{ pending_booking_count|default:0 }}</div>
+                    </div>
+                </div>
+
+            </div>
+            
+            <!-- Quick Actions -->
+            <div class="glass-card" style="padding: 2.5rem;">
+                <h3 style="font-size: 1.25rem; margin-bottom: 1.5rem; border-bottom: 1px solid var(--border-card); padding-bottom: 0.75rem;">Quick Operations</h3>
+                <div class="grid-2">
+                    <div style="background: rgba(255,255,255,0.02); border: 1px solid var(--border-card); padding: 1.5rem; border-radius: var(--radius-md); display: flex; flex-direction: column; justify-content: space-between; gap: 1rem;">
+                        <div>
+                            <h4 style="font-size: 1.1rem; margin-bottom: 0.5rem; display: flex; align-items: center; gap: 0.5rem;"><i class="bx bxs-search-alt-2" style="color: #6366f1;"></i> Find a Car</h4>
+                            <p style="font-size: 0.9rem; color: var(--text-muted); line-height: 1.5;">Browse our catalog of high-end vehicles, filter by seating configuration, and choose your perfect ride.</p>
+                        </div>
+                        <a href="{% url 'cars_search' %}" class="btn btn-primary btn-sm" style="align-self: flex-start;">Search Catalog</a>
+                    </div>
+                    
+                    <div style="background: rgba(255,255,255,0.02); border: 1px solid var(--border-card); padding: 1.5rem; border-radius: var(--radius-md); display: flex; flex-direction: column; justify-content: space-between; gap: 1rem;">
+                        <div>
+                            <h4 style="font-size: 1.1rem; margin-bottom: 0.5rem; display: flex; align-items: center; gap: 0.5rem;"><i class="bx bxs-calendar-check" style="color: #a855f7;"></i> Start Booking</h4>
+                            <p style="font-size: 0.9rem; color: var(--text-muted); line-height: 1.5;">Ready to reserve? Input your pickup details, drop-off locations, rental dates, and submit your request instantly.</p>
+                        </div>
+                        <a href="{% url 'bookcar' %}" class="btn btn-accent btn-sm" style="align-self: flex-start;">Book Car Now</a>
+                    </div>
+                </div>
+            </div>
+
+        </div>
+    </div>
+</div>
+{% endblock %}

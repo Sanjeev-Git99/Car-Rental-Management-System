@@ -1,0 +1,182 @@
+{% extends 'base.html' %}
+
+{% block title %}Book Car - VelocityRent{% endblock %}
+
+{% block content %}
+<div class="container" style="padding-top: 2rem; padding-bottom: 4rem;">
+    <div class="dashboard-grid">
+        
+        <!-- Sidebar Navigation -->
+        <div class="dashboard-sidebar">
+            <div class="glass-card" style="padding: 1.5rem; display: flex; flex-direction: column; gap: 0.5rem;">
+                <h3 style="font-size: 1rem; color: var(--text-muted); text-transform: uppercase; letter-spacing: 1px; margin-bottom: 1rem;">Customer Panel</h3>
+                
+                <a href="{% url 'userdashboard' %}" class="sidebar-link">
+                    <i class="bx bxs-dashboard"></i> Dashboard
+                </a>
+                <a href="{% url 'profile' %}" class="sidebar-link">
+                    <i class="bx bxs-user-detail"></i> My Profile
+                </a>
+                <a href="{% url 'cars_search' %}" class="sidebar-link">
+                    <i class="bx bxs-car"></i> Browse Cars
+                </a>
+                <a href="{% url 'bookcar' %}" class="sidebar-link active">
+                    <i class="bx bxs-calendar-plus"></i> Book a Car
+                </a>
+                <a href="{% url 'bookhistory' %}" class="sidebar-link">
+                    <i class="bx bxs-history"></i> Booking History
+                </a>
+            </div>
+        </div>
+        
+        <!-- Booking Form Content -->
+        <div style="display: flex; flex-direction: column; gap: 2rem;">
+            
+            <div class="glass-card">
+                <div style="margin-bottom: 2rem; border-bottom: 1px solid var(--border-card); padding-bottom: 1rem;">
+                    <h2 style="font-size: 1.75rem; margin-bottom: 0.25rem; display: flex; align-items: center; gap: 0.5rem;"><i class="bx bxs-calendar-edit" style="color: #6366f1;"></i> Configure Booking</h2>
+                    <p style="color: var(--text-muted); font-size: 0.9rem;">Fill out the reservation form and confirm your rental dates.</p>
+                </div>
+
+                <form method="POST" action="{% url 'bookcar' %}">
+                    {% csrf_token %}
+
+                    <!-- Car Selection and Seater Config -->
+                    <div class="split-form">
+                        <div class="form-group">
+                            <label class="form-label" for="car_select">Select Car from Fleet</label>
+                            <select id="car_select" class="form-control" onchange="selectCar()">
+                                <option value="">-- Choose a Vehicle --</option>
+                                {% for item in cars %}
+                                    <option value="{{ item.id }}" data-brand="{{ item.car }}" data-model="{{ item.car_model }}" data-seater="{{ item.seater }}" data-price="{{ item.price }}" {% if preselected_car and preselected_car.id == item.id %}selected{% endif %}>
+                                        {{ item.car }} {{ item.car_model }} (${{ item.price }}/hr)
+                                    </option>
+                                {% endfor %}
+                            </select>
+                        </div>
+                        <div class="form-group">
+                            <label class="form-label" for="seater">Seating Requirements</label>
+                            <input type="text" id="seater" name="seater" class="form-control" readonly placeholder="Auto-populated" value="{% if preselected_car %}{{ preselected_car.seater }}{% endif %}" required>
+                        </div>
+                    </div>
+
+                    <!-- Hidden but required field for car_info as used in backend views -->
+                    <input type="hidden" id="car_info" name="car_info" value="{% if preselected_car %}{{ preselected_car.car }} - {{ preselected_car.car_model }}{% endif %}">
+
+                    <!-- Rental Dates -->
+                    <div class="split-form">
+                        <div class="form-group">
+                            <label class="form-label" for="period_start">Start Date</label>
+                            <input type="date" id="period_start" name="period_start" class="form-control" required min="2026-08-12" onchange="calculateCost()">
+                        </div>
+                        <div class="form-group">
+                            <label class="form-label" for="period_end">End Date</label>
+                            <input type="date" id="period_end" name="period_end" class="form-control" required min="2026-08-12" onchange="calculateCost()">
+                        </div>
+                    </div>
+
+                    <!-- Pickup / Drop locations -->
+                    <div class="split-form">
+                        <div class="form-group">
+                            <label class="form-label" for="pickup_location">Pickup Location</label>
+                            <input type="text" id="pickup_location" name="pickup_location" class="form-control" placeholder="e.g. Hyderabad, GHATKESAR" required>
+                        </div>
+                        <div class="form-group">
+                            <label class="form-label" for="location">Drop-off Location</label>
+                            <input type="text" id="location" name="location" class="form-control" placeholder="e.g. Medchal, Secunderabad" required>
+                        </div>
+                    </div>
+
+                    <!-- Payment Simulator -->
+                    <div class="form-group">
+                        <label class="form-label" for="payment_info">Simulated Payment Details</label>
+                        <select id="payment_info" name="payment_info" class="form-control" required>
+                            <option value="Credit Card - Paid Online">Credit Card (Simulated Online Payment)</option>
+                            <option value="Debit Card - Paid Online">Debit Card (Simulated Online Payment)</option>
+                            <option value="Pay on Pick-up (Cash/Card)">Pay on Pick-up (At physical office location)</option>
+                        </select>
+                    </div>
+
+                    <!-- Booking Cost Summary Card (Dynamic calculation via Javascript) -->
+                    <div id="costSummaryCard" class="glass-card" style="margin-bottom: 2rem; padding: 1.5rem; background: rgba(99, 102, 241, 0.04); display: none;">
+                        <h4 style="font-size: 1rem; color: var(--text-muted); text-transform: uppercase; letter-spacing: 0.5px; margin-bottom: 0.75rem;">Estimation Summary</h4>
+                        <div style="display: flex; justify-content: space-between; align-items: center;">
+                            <div>
+                                <span id="estimateDays" style="font-weight: 600;">0</span> rental day(s) at <span id="estimateRate" style="color: #6366f1; font-weight: 700;">$0.00</span> per hour (assumes 24-hr daily use)
+                            </div>
+                            <div style="font-size: 1.5rem; font-weight: 800; color: var(--success);" id="estimateTotal">$0.00</div>
+                        </div>
+                    </div>
+
+                    <button type="submit" class="btn btn-primary" style="width: 100%;"><i class="bx bxs-check-shield" style="margin-right: 0.5rem;"></i> Submit Rental Request</button>
+                </form>
+            </div>
+
+        </div>
+    </div>
+</div>
+
+<script>
+    // Autofill seating and description upon car dropdown selection
+    function selectCar() {
+        const selectEl = document.getElementById('car_select');
+        const selectedOpt = selectEl.options[selectEl.selectedIndex];
+        
+        const seaterInput = document.getElementById('seater');
+        const carInfoInput = document.getElementById('car_info');
+
+        if (selectedOpt.value) {
+            seaterInput.value = selectedOpt.getAttribute('data-seater');
+            carInfoInput.value = selectedOpt.getAttribute('data-brand') + ' - ' + selectedOpt.getAttribute('data-model');
+        } else {
+            seaterInput.value = '';
+            carInfoInput.value = '';
+        }
+        calculateCost();
+    }
+
+    // Dynamic cost estimator
+    function calculateCost() {
+        const selectEl = document.getElementById('car_select');
+        const startDateVal = document.getElementById('period_start').value;
+        const endDateVal = document.getElementById('period_end').value;
+        const summaryCard = document.getElementById('costSummaryCard');
+
+        if (!selectEl.value || !startDateVal || !endDateVal) {
+            summaryCard.style.display = 'none';
+            return;
+        }
+
+        const selectedOpt = selectEl.options[selectEl.selectedIndex];
+        const ratePerHour = parseFloat(selectedOpt.getAttribute('data-price'));
+        
+        const start = new Date(startDateVal);
+        const end = new Date(endDateVal);
+        
+        // Calculate difference in days
+        const diffTime = end - start;
+        const diffDays = Math.ceil(diffTime / (1000 * 60 * 60 * 24)) + 1; // inclusive of start day
+
+        if (diffDays > 0) {
+            // Assume 24 hours per rental day
+            const totalHours = diffDays * 24;
+            const totalCost = totalHours * ratePerHour;
+            
+            document.getElementById('estimateDays').innerText = diffDays;
+            document.getElementById('estimateRate').innerText = '$' + ratePerHour.toFixed(2);
+            document.getElementById('estimateTotal').innerText = '$' + totalCost.toFixed(2);
+            
+            summaryCard.style.display = 'block';
+        } else {
+            summaryCard.style.display = 'none';
+        }
+    }
+
+    // Call cost estimator on page load if preselected car exists
+    window.onload = function() {
+        if(document.getElementById('car_select').value) {
+            selectCar();
+        }
+    }
+</script>
+{% endblock %}

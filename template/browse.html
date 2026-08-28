@@ -1,0 +1,85 @@
+{% extends 'base.html' %}
+
+{% block title %}Browse Fleet - VelocityRent{% endblock %}
+
+{% block content %}
+<div class="container" style="padding-top: 2rem; padding-bottom: 4rem;">
+    <div class="dashboard-grid">
+        
+        <!-- Sidebar Navigation -->
+        <div class="dashboard-sidebar">
+            <div class="glass-card" style="padding: 1.5rem; display: flex; flex-direction: column; gap: 0.5rem;">
+                <h3 style="font-size: 1rem; color: var(--text-muted); text-transform: uppercase; letter-spacing: 1px; margin-bottom: 1rem;">Customer Panel</h3>
+                
+                <a href="{% url 'userdashboard' %}" class="sidebar-link">
+                    <i class="bx bxs-dashboard"></i> Dashboard
+                </a>
+                <a href="{% url 'profile' %}" class="sidebar-link">
+                    <i class="bx bxs-user-detail"></i> My Profile
+                </a>
+                <a href="{% url 'cars_search' %}" class="sidebar-link active">
+                    <i class="bx bxs-car"></i> Browse Cars
+                </a>
+                <a href="{% url 'bookcar' %}" class="sidebar-link">
+                    <i class="bx bxs-calendar-plus"></i> Book a Car
+                </a>
+                <a href="{% url 'bookhistory' %}" class="sidebar-link">
+                    <i class="bx bxs-history"></i> Booking History
+                </a>
+            </div>
+        </div>
+        
+        <!-- Fleet Listing Content -->
+        <div style="display: flex; flex-direction: column; gap: 2rem;">
+            
+            <div style="display: flex; justify-content: space-between; align-items: center; border-bottom: 1px solid var(--border-card); padding-bottom: 1rem;">
+                <div>
+                    <h2 style="font-size: 1.75rem; margin-bottom: 0.25rem;">Available Fleet Catalog</h2>
+                    <p style="color: var(--text-muted); font-size: 0.9rem;">Browse our selected premium cars and find your next drive.</p>
+                </div>
+            </div>
+
+            {% if Available %}
+                <div class="grid-3">
+                    {% for item in Available %}
+                    <div class="car-card">
+                        <!-- Simulated modern tech banner graphic background -->
+                        <div class="car-image-container">
+                            <i class="bx bxs-car-garage car-image-placeholder"></i>
+                            <div style="position: absolute; bottom: 1rem; right: 1rem; background: rgba(0,0,0,0.6); padding: 0.25rem 0.5rem; border-radius: var(--radius-sm); font-size: 0.75rem; border: 1px solid rgba(255,255,255,0.1);">
+                                {{ item.year }} Model
+                            </div>
+                        </div>
+                        <div class="car-details">
+                            <div>
+                                <div class="car-brand">{{ item.car }}</div>
+                                <h3 class="car-model-name">{{ item.car_model }}</h3>
+                                
+                                <div class="car-spec-list">
+                                    <div class="car-spec-item"><i class="bx bxs-user"></i> {{ item.seater }}</div>
+                                    <div class="car-spec-item"><i class="bx bxs-key"></i> Code: {{ item.car_No }}</div>
+                                </div>
+                            </div>
+                            
+                            <div style="display: flex; justify-content: space-between; align-items: center; margin-top: 1rem; padding-top: 1rem; border-top: 1px solid var(--border-card);">
+                                <div class="car-price-tag">
+                                    ${{ item.price }}<span>/ hr</span>
+                                </div>
+                                <a href="{% url 'bookcar' %}?car_id={{ item.id }}" class="btn btn-primary btn-sm" style="display: inline-flex; align-items: center; gap: 0.25rem;">Book Now <i class="bx bx-right-arrow-alt"></i></a>
+                            </div>
+                        </div>
+                    </div>
+                    {% endfor %}
+                </div>
+            {% else %}
+                <div class="glass-card" style="text-align: center; padding: 4rem 0; color: var(--text-muted);">
+                    <i class="bx bx-car" style="font-size: 4rem; margin-bottom: 1.5rem; color: var(--text-muted);"></i>
+                    <p style="font-size: 1.25rem; font-weight: 600;">No vehicles available at this time.</p>
+                    <p style="font-size: 0.95rem; margin-top: 0.5rem;">Please check back later or contact customer support.</p>
+                </div>
+            {% endif %}
+            
+        </div>
+    </div>
+</div>
+{% endblock %}

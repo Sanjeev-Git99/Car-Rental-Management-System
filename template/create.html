@@ -1,0 +1,164 @@
+{% extends 'base.html' %}
+
+{% block title %}My Profile - VelocityRent{% endblock %}
+
+{% block content %}
+<div class="container" style="padding-top: 2rem; padding-bottom: 4rem;">
+    <div class="dashboard-grid">
+        
+        <!-- Sidebar Navigation -->
+        <div class="dashboard-sidebar">
+            <div class="glass-card" style="padding: 1.5rem; display: flex; flex-direction: column; gap: 0.5rem;">
+                <h3 style="font-size: 1rem; color: var(--text-muted); text-transform: uppercase; letter-spacing: 1px; margin-bottom: 1rem;">Customer Panel</h3>
+                
+                <a href="{% url 'userdashboard' %}" class="sidebar-link">
+                    <i class="bx bxs-dashboard"></i> Dashboard
+                </a>
+                <a href="{% url 'profile' %}" class="sidebar-link active">
+                    <i class="bx bxs-user-detail"></i> My Profile
+                </a>
+                <a href="{% url 'cars_search' %}" class="sidebar-link">
+                    <i class="bx bxs-car"></i> Browse Cars
+                </a>
+                <a href="{% url 'bookcar' %}" class="sidebar-link">
+                    <i class="bx bxs-calendar-plus"></i> Book a Car
+                </a>
+                <a href="{% url 'bookhistory' %}" class="sidebar-link">
+                    <i class="bx bxs-history"></i> Booking History
+                </a>
+            </div>
+        </div>
+        
+        <!-- Profile Content -->
+        <div style="display: flex; flex-direction: column; gap: 2rem;">
+            
+            <div class="glass-card">
+                {% if profile %}
+                    <!-- View Profile Mode -->
+                    <div style="display: flex; justify-content: space-between; align-items: flex-start; margin-bottom: 2rem; border-bottom: 1px solid var(--border-card); padding-bottom: 1rem;">
+                        <div>
+                            <h2 style="font-size: 1.75rem; margin-bottom: 0.25rem;">My Profile</h2>
+                            <p style="color: var(--text-muted); font-size: 0.9rem;">Your account profile details and verification information.</p>
+                        </div>
+                        <button id="editBtn" class="btn btn-secondary btn-sm" onclick="toggleEdit()"><i class="bx bxs-edit" style="margin-right: 0.25rem;"></i> Edit Profile</button>
+                    </div>
+
+                    <!-- Profile Information Cards -->
+                    <div id="profileView">
+                        <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 2rem;">
+                            <div style="background: rgba(255,255,255,0.02); border: 1px solid var(--border-card); padding: 1.5rem; border-radius: var(--radius-md);">
+                                <div style="font-size: 0.85rem; color: var(--text-muted); margin-bottom: 0.25rem;">Full Name</div>
+                                <div style="font-size: 1.15rem; font-weight: 700;">{{ profile.Full_Name }}</div>
+                            </div>
+                            
+                            <div style="background: rgba(255,255,255,0.02); border: 1px solid var(--border-card); padding: 1.5rem; border-radius: var(--radius-md);">
+                                <div style="font-size: 0.85rem; color: var(--text-muted); margin-bottom: 0.25rem;">Driver's License Number</div>
+                                <div style="font-size: 1.15rem; font-weight: 700; color: #a855f7;">{{ profile.driving_L_No }}</div>
+                            </div>
+
+                            <div style="background: rgba(255,255,255,0.02); border: 1px solid var(--border-card); padding: 1.5rem; border-radius: var(--radius-md);">
+                                <div style="font-size: 0.85rem; color: var(--text-muted); margin-bottom: 0.25rem;">Contact Number</div>
+                                <div style="font-size: 1.15rem; font-weight: 700;">{{ profile.Number }}</div>
+                            </div>
+
+                            <div style="background: rgba(255,255,255,0.02); border: 1px solid var(--border-card); padding: 1.5rem; border-radius: var(--radius-md);">
+                                <div style="font-size: 0.85rem; color: var(--text-muted); margin-bottom: 0.25rem;">Registered Email</div>
+                                <div style="font-size: 1.15rem; font-weight: 700;">{{ request.user.email }}</div>
+                            </div>
+                        </div>
+
+                        <div style="background: rgba(255,255,255,0.02); border: 1px solid var(--border-card); padding: 1.5rem; border-radius: var(--radius-md); margin-top: 2rem;">
+                            <div style="font-size: 0.85rem; color: var(--text-muted); margin-bottom: 0.25rem;">Residential Address</div>
+                            <div style="font-size: 1.15rem; font-weight: 700; line-height: 1.5;">{{ profile.Address }}</div>
+                        </div>
+                    </div>
+
+                    <!-- Edit Profile Mode (Hidden by default) -->
+                    <div id="profileEdit" style="display: none;">
+                        <form method="POST" action="{% url 'profile' %}">
+                            {% csrf_token %}
+                            <div class="split-form">
+                                <div class="form-group">
+                                    <label class="form-label" for="fullname">Full Name</label>
+                                    <input type="text" id="fullname" name="fullname" class="form-control" value="{{ profile.Full_Name }}" required>
+                                </div>
+                                <div class="form-group">
+                                    <label class="form-label" for="license">Driver's License Number</label>
+                                    <input type="text" id="license" name="license" class="form-control" value="{{ profile.driving_L_No }}" required style="color: #a855f7;">
+                                </div>
+                            </div>
+
+                            <div class="form-group">
+                                <label class="form-label" for="contact">Contact Number</label>
+                                <input type="text" id="contact" name="contact" class="form-control" value="{{ profile.Number }}" required>
+                            </div>
+
+                            <div class="form-group" style="margin-bottom: 2rem;">
+                                <label class="form-label" for="address">Residential Address</label>
+                                <textarea id="address" name="address" class="form-control" rows="3" required style="resize: vertical;">{{ profile.Address }}</textarea>
+                            </div>
+
+                            <div style="display: flex; gap: 1rem; justify-content: flex-end;">
+                                <button type="button" class="btn btn-secondary" onclick="toggleEdit()">Cancel</button>
+                                <button type="submit" class="btn btn-primary">Save Changes</button>
+                            </div>
+                        </form>
+                    </div>
+
+                    <script>
+                        function toggleEdit() {
+                            const viewDiv = document.getElementById('profileView');
+                            const editDiv = document.getElementById('profileEdit');
+                            const editBtn = document.getElementById('editBtn');
+
+                            if (viewDiv.style.display === 'none') {
+                                viewDiv.style.display = 'block';
+                                editDiv.style.display = 'none';
+                                editBtn.innerHTML = '<i class="bx bxs-edit" style="margin-right: 0.25rem;"></i> Edit Profile';
+                            } else {
+                                viewDiv.style.display = 'none';
+                                editDiv.style.display = 'block';
+                                editBtn.innerHTML = '<i class="bx bxs-show" style="margin-right: 0.25rem;"></i> View Profile';
+                            }
+                        }
+                    </script>
+
+                {% else %}
+                    <!-- Setup Profile Mode -->
+                    <div style="margin-bottom: 2rem; border-bottom: 1px solid var(--border-card); padding-bottom: 1rem;">
+                        <h2 style="font-size: 1.75rem; margin-bottom: 0.25rem; display: flex; align-items: center; gap: 0.5rem;"><i class="bx bxs-user-detail" style="color: #6366f1;"></i> Complete Profile Setup</h2>
+                        <p style="color: var(--text-muted); font-size: 0.9rem;">You must configure your profile to book vehicles on our platform.</p>
+                    </div>
+
+                    <form method="POST" action="{% url 'profile' %}">
+                        {% csrf_token %}
+                        <div class="split-form">
+                            <div class="form-group">
+                                <label class="form-label" for="fullname">Full Name</label>
+                                <input type="text" id="fullname" name="fullname" class="form-control" placeholder="Enter your full name" required>
+                            </div>
+                            <div class="form-group">
+                                <label class="form-label" for="license">Driver's License Number</label>
+                                <input type="text" id="license" name="license" class="form-control" placeholder="License identification number" required>
+                            </div>
+                        </div>
+
+                        <div class="form-group">
+                            <label class="form-label" for="contact">Contact Number</label>
+                            <input type="text" id="contact" name="contact" class="form-control" placeholder="Enter contact cell number" required>
+                        </div>
+
+                        <div class="form-group" style="margin-bottom: 2rem;">
+                            <label class="form-label" for="address">Residential Address</label>
+                            <textarea id="address" name="address" class="form-control" rows="3" placeholder="Enter your full street address" required style="resize: vertical;"></textarea>
+                        </div>
+
+                        <button type="submit" class="btn btn-primary" style="width: 100%;"><i class="bx bxs-save" style="margin-right: 0.5rem;"></i> Save Profile Information</button>
+                    </form>
+                {% endif %}
+            </div>
+            
+        </div>
+    </div>
+</div>
+{% endblock %}
