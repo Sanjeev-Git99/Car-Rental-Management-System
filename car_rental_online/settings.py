@@ -26,9 +26,19 @@ SECRET_KEY = os.environ.get('SECRET_KEY', 'temporary-development-key')
 # SECURITY WARNING: don't run with debug turned on in production!
 DEBUG = os.environ.get('DEBUG', 'False') == 'True'
 
-ALLOWED_HOSTS = os.environ.get(
-    'ALLOWED_HOSTS', 'localhost,127.0.0.1'
-).split(',')
+configured_hosts = os.environ.get('ALLOWED_HOSTS', '')
+render_hostname = os.environ.get('RENDER_EXTERNAL_HOSTNAME', '')
+ALLOWED_HOSTS = [host.strip() for host in (
+    f'localhost,127.0.0.1,{configured_hosts},{render_hostname}'
+).split(',') if host.strip()]
+
+CSRF_TRUSTED_ORIGINS = [
+    f'https://{host}' for host in ALLOWED_HOSTS
+    if host.endswith('.onrender.com')
+]
+SECURE_PROXY_SSL_HEADER = ('HTTP_X_FORWARDED_PROTO', 'https')
+SESSION_COOKIE_SECURE = not DEBUG
+CSRF_COOKIE_SECURE = not DEBUG
 
 
 # Application definition
